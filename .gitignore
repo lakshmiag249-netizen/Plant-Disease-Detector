@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+.venv/
+
+# Dataset (too large, people download it themselves)
+data/
+own_photos/
+
+# Python cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Secrets (never upload these)
+kaggle.json
+.env
