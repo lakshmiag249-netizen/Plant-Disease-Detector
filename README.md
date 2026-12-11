@@ -25,11 +25,12 @@ MobileNetV2 transfer learning on the PlantVillage dataset, with a Streamlit web 
 
 ## Setup
 ```bash
-git clone https://github.com/<your-username>/plant-disease-detector.git
-cd plant-disease-detector
+git clone https://github.com/lakshmiag249-netizen/Plant-Disease-Detector.git
+cd Plant-Disease-Detector
 python -m venv venv
 venv\Scripts\activate          # Windows
 pip install -r requirements.txt
+```
 ```
 
 ## Dataset
