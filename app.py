@@ -1,13 +1,11 @@
 import os
 
-import numpy as np
 import streamlit as st
 from matplotlib import colormaps
 from PIL import Image
 
-from predict import (MODEL_PATHS, THRESHOLD, T, class_names, is_known,
+from predict import (LITE_MODE, MODEL_PATHS, THRESHOLD, T, is_known,
                      load_model, predict_image, preprocess)
-from gradcam import make_gradcam_fn
 
 st.set_page_config(page_title="Plant Disease Detector", page_icon="🌿")
 st.title("🌿 Plant Disease Detector")
@@ -38,6 +36,7 @@ def get_advice(label):
 
 @st.cache_resource
 def get_gradcam(path):
+    from gradcam import make_gradcam_fn      # imported only when needed (saves memory)
     return make_gradcam_fn(load_model(path))
 
 
@@ -50,13 +49,19 @@ def heatmap_overlay(arr, cam, alpha=0.4):
 # ---------- Sidebar ----------
 available = {k: v for k, v in MODEL_PATHS.items() if os.path.exists(v)}
 if not available:
-    st.error("No trained model found in the model/ folder. Run train.py first.")
+    st.error("No trained model found in the model/ folder.")
     st.stop()
 
 with st.sidebar:
     st.header("Settings")
-    model_name = st.selectbox("Model", list(available.keys()))
-    show_cam = st.checkbox("Show Grad-CAM heatmap", value=True)
+    if len(available) > 1:
+        model_name = st.selectbox("Model", list(available.keys()))
+    else:
+        model_name = next(iter(available))
+        st.caption(f"Model: {model_name}")
+    show_cam = st.checkbox("Show Grad-CAM heatmap", value=False)   # off by default
+    if LITE_MODE:
+        st.caption("Lite mode: Grad-CAM uses extra memory and may be slow.")
     st.caption(f"Temperature T = {T}")
     st.caption(f"Rejection threshold = {THRESHOLD}")
 model_path = available[model_name]

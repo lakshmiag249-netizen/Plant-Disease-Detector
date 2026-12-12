@@ -1,6 +1,9 @@
 import json
+import os
 import sys
 from functools import lru_cache
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")   # quieter logs
 
 import numpy as np
 import tensorflow as tf
@@ -9,10 +12,19 @@ from scipy.special import softmax
 
 IMG_SIZE = (224, 224)
 
-MODEL_PATHS = {
-    "Robust (recommended)": "model/plant_model_robust.keras",
-    "Baseline": "model/plant_model.keras",
-}
+# LITE_MODE=1 -> load only the robust model (for Render's 512 MB free tier)
+LITE_MODE = os.getenv("LITE_MODE", "0") == "1"
+
+ROBUST_PATH = "model/plant_model_robust.keras"
+BASELINE_PATH = "model/plant_model.keras"
+
+if LITE_MODE:
+    MODEL_PATHS = {"Robust (recommended)": ROBUST_PATH}
+else:
+    MODEL_PATHS = {
+        "Robust (recommended)": ROBUST_PATH,
+        "Baseline": BASELINE_PATH,
+    }
 
 # ---- Put YOUR values from calibrate_ood.py here ----
 T = 1.8            # "Best temperature"
@@ -25,7 +37,7 @@ with open("model/class_names.json") as f:
 @lru_cache(maxsize=None)
 def load_model(path):
     """Load each model once and reuse it."""
-    return tf.keras.models.load_model(path)
+    return tf.keras.models.load_model(path, compile=False)   # compile=False saves memory
 
 
 def preprocess(img: Image.Image) -> np.ndarray:
@@ -34,7 +46,7 @@ def preprocess(img: Image.Image) -> np.ndarray:
     return np.array(img, dtype="float32")
 
 
-def predict_image(img: Image.Image, model_path=MODEL_PATHS["Robust (recommended)"], top_k=3):
+def predict_image(img: Image.Image, model_path=ROBUST_PATH, top_k=3):
     """Return the top-k (class_name, calibrated_probability) pairs."""
     model = load_model(model_path)
     arr = np.expand_dims(preprocess(img), axis=0)

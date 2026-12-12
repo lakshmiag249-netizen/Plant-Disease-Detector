@@ -1,7 +1,6 @@
-tensorflow>=2.16,<2.20
+tensorflow-cpu>=2.16,<2.20
 numpy
 pillow
 matplotlib
-scikit-learn
 scipy
 streamlit
